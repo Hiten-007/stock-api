@@ -150,21 +150,21 @@ public class StockHistoryServiceImpl implements StockHistoryService {
 
     private BigDecimal getCurrentPriceFromRedis(String symbol) {
 
-        String raw = stringRedisTemplate
+        String rawValue = stringRedisTemplate
                 .opsForValue()
                 .get(keyPrefix + ":" + symbol);
 
-        if (raw == null) {
+        if (rawValue == null) {
             return null;
         }
 
         try {
-            return new BigDecimal(raw);
+            return new BigDecimal(rawValue);
         } catch (NumberFormatException e) {
             log.warn(
                     "Invalid price in Redis for symbol: '{}' | value: '{}'",
                     symbol,
-                    raw
+                    rawValue
             );
             return null;
         }
