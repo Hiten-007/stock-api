@@ -41,9 +41,5 @@ public class StockTick {
 
     @Column(name = "recorded_at", nullable = false)
     private LocalDateTime tickTime;
-
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
 }
 
