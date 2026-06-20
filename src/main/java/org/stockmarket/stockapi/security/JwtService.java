@@ -1,7 +1,6 @@
 package org.stockmarket.stockapi.security;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,7 +60,8 @@ public class JwtService {
             boolean notExpired = claims.getExpiration().after(new Date());
             boolean typeMatches = expectedType.equals(claims.get("type", String.class));
             return notExpired && typeMatches;
-        } catch (ExpiredJwtException | io.jsonwebtoken.JwtException e) {
+        } catch (io.jsonwebtoken.JwtException e) {
+            // Covers ExpiredJwtException, SignatureException, MalformedJwtException, etc.
             return false;
         }
     }
