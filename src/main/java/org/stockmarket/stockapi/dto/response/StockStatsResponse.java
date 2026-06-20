@@ -17,6 +17,7 @@ public class StockStatsResponse {
 
     private String symbol;
     private String companyName;
+    private BigDecimal marketCap;
     private BigDecimal currentPrice;
     private BigDecimal openPrice;
     private BigDecimal dayHigh;
