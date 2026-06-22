@@ -7,11 +7,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.stockmarket.stockapi.dto.response.CandleResponse;
 import org.stockmarket.stockapi.dto.response.StockHistoryResponse;
 import org.stockmarket.stockapi.dto.response.StockStatsResponse;
+import org.stockmarket.stockapi.enums.CandleInterval;
+import org.stockmarket.stockapi.exception.BadRequestException;
+import org.stockmarket.stockapi.service.CandleService;
 import org.stockmarket.stockapi.service.StockHistoryService;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/stocks")
@@ -19,6 +24,7 @@ import java.time.LocalDateTime;
 public class StockController {
 
     private final StockHistoryService stockHistoryService;
+    private final CandleService candleService;
 
     @GetMapping("/{symbol}/history")
     public ResponseEntity<Page<StockHistoryResponse>> getHistory(
@@ -42,6 +48,28 @@ public class StockController {
     ) {
         StockStatsResponse response = stockHistoryService.getStats(symbol.toUpperCase());
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{symbol}/candles")
+    public ResponseEntity<List<CandleResponse>> getCandles(
+            @PathVariable String symbol,
+            @RequestParam(defaultValue = "5m") String interval,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
+    ) {
+        CandleInterval candleInterval;
+        try {
+            candleInterval = CandleInterval.fromLabel(interval);
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException(e.getMessage());
+        }
+
+        LocalDateTime effectiveFrom = from != null ? from : LocalDateTime.now().minusDays(1);
+        LocalDateTime effectiveTo   = to   != null ? to   : LocalDateTime.now();
+
+        return ResponseEntity.ok(candleService.getCandles(symbol.toUpperCase(), candleInterval, effectiveFrom, effectiveTo));
     }
 }
 
