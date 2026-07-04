@@ -37,4 +37,7 @@ public interface StockTickRepository extends JpaRepository<StockTick, Long> {
 
     // total tick count for a symbol today
     long countBySymbolAndTickTimeAfter(String symbol, LocalDateTime from);
+
+    // most recent tick for a symbol, used as a fallback when Redis has no cached price
+    Optional<StockTick> findTopBySymbolOrderByTickTimeDesc(String symbol);
 }
