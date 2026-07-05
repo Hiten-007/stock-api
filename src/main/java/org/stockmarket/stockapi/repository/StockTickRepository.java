@@ -10,6 +10,7 @@ import org.stockmarket.stockapi.entity.StockTick;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -40,4 +41,7 @@ public interface StockTickRepository extends JpaRepository<StockTick, Long> {
 
     // most recent tick for a symbol, used as a fallback when Redis has no cached price
     Optional<StockTick> findTopBySymbolOrderByTickTimeDesc(String symbol);
+
+    // last 30 ticks for a symbol (newest first), used to give the AI summary recent context
+    List<StockTick> findTop30BySymbolOrderByTickTimeDesc(String symbol);
 }
